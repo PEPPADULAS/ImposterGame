@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Play Imposter Game - A social deduction game where you find the imposter!">
+    <title>Imposter Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6366f1">
+</head>
+<body>
+    <!-- Main Menu Screen -->
+    <div id="main-menu" class="screen active">
+        <div class="container">
+            <div class="logo">
+                <h1>🎭 Imposter Game</h1>
+                <p class="subtitle">Find the Imposter Among Us</p>
+            </div>
+            
+            <div class="menu-buttons">
+                <button class="btn btn-primary" id="btn-online">
+                    <span class="btn-icon">🌐</span>
+                    <span>Online Multiplayer</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-offline">
+                    <span class="btn-icon">📱</span>
+                    <span>Pass the Phone</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Online Mode: Create/Join Room -->
+    <div id="online-setup" class="screen">
+        <div class="container">
+            <button class="btn-back" id="back-from-online">← Back</button>
+            <h2>Online Multiplayer</h2>
+            
+            <div class="tabs">
+                <button class="tab active" data-tab="create">Create Room</button>
+                <button class="tab" data-tab="join">Join Room</button>
+            </div>
+
+            <!-- Create Room Tab -->
+            <div id="create-tab" class="tab-content active">
+                <div class="form-group">
+                    <label for="create-name">Your Name</label>
+                    <input type="text" id="create-name" placeholder="Enter your name" maxlength="20">
+                </div>
+                
+                <div class="form-group">
+                    <label>Select Categories</label>
+                    <div id="category-list" class="category-grid"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="imposter-count">Imposters: <span id="imposter-count-display">1</span></label>
+                    <input type="range" id="imposter-count" min="1" max="3" value="1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="time-limit">Time Limit: <span id="time-limit-display">5</span> min</label>
+                    <input type="range" id="time-limit" min="2" max="10" value="5">
+                </div>
+                
+                <button class="btn btn-primary btn-block" id="btn-create-room">Create Room</button>
+            </div>
+
+            <!-- Join Room Tab -->
+            <div id="join-tab" class="tab-content">
+                <div class="form-group">
+                    <label for="join-name">Your Name</label>
+                    <input type="text" id="join-name" placeholder="Enter your name" maxlength="20">
+                </div>
+                
+                <div class="form-group">
+                    <label for="room-code">Room Code</label>
+                    <input type="text" id="room-code" placeholder="Enter 6-digit code" maxlength="6" style="text-transform: uppercase;">
+                </div>
+                
+                <button class="btn btn-primary btn-block" id="btn-join-room">Join Room</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Online Mode: Lobby -->
+    <div id="online-lobby" class="screen">
+        <div class="container">
+            <div class="lobby-header">
+                <div>
+                    <h2>Room: <span id="room-code-display"></span></h2>
+                    <p class="room-info">Share this code with friends</p>
+                </div>
+                <button class="btn-icon" id="btn-copy-code" title="Copy Room Code">📋</button>
+            </div>
+            
+            <div class="players-list" id="players-list"></div>
+            
+            <div class="lobby-settings">
+                <div class="setting-item">
+                    <span>Categories:</span>
+                    <span id="lobby-categories">All</span>
+                </div>
+                <div class="setting-item">
+                    <span>Imposters:</span>
+                    <span id="lobby-imposters">1</span>
+                </div>
+                <div class="setting-item">
+                    <span>Time Limit:</span>
+                    <span id="lobby-time">5 min</span>
+                </div>
+            </div>
+            
+            <div id="host-controls" class="host-controls hidden">
+                <button class="btn btn-primary btn-block" id="btn-start-game">Start Game</button>
+            </div>
+            
+            <button class="btn btn-secondary btn-block" id="btn-leave-room">Leave Room</button>
+        </div>
+    </div>
+
+    <!-- Game Screen (Online) -->
+    <div id="game-screen" class="screen">
+        <div class="container">
+            <div class="game-header">
+                <div class="timer" id="timer">5:00</div>
+                <div class="category-badge" id="game-category">Category</div>
+            </div>
+            
+            <div class="card-container" id="card-container">
+                <div class="card" id="player-card">
+                    <div class="card-role" id="card-role">Crewmate</div>
+                    <div class="card-word" id="card-word">Word</div>
+                    <div class="card-instruction" id="card-instruction">
+                        Keep this secret! Discuss with others to find the imposter.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="players-grid" id="game-players"></div>
+            
+            <div class="voting-section hidden" id="voting-section">
+                <h3>Vote for the Imposter</h3>
+                <div class="vote-options" id="vote-options"></div>
+                <button class="btn btn-secondary" id="btn-skip-vote">Skip Vote</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Screen (Online) -->
+    <div id="results-screen" class="screen">
+        <div class="container">
+            <h2>Game Results</h2>
+            
+            <div class="winner-banner" id="winner-banner">
+                <h3 id="winner-text">Crewmates Win!</h3>
+            </div>
+            
+            <div class="results-content">
+                <div class="ejected-player" id="ejected-player"></div>
+                
+                <div class="all-cards">
+                    <h4>All Players</h4>
+                    <div id="all-cards-list"></div>
+                </div>
+                
+                <div class="vote-breakdown" id="vote-breakdown"></div>
+            </div>
+            
+            <div class="results-actions">
+                <button class="btn btn-primary btn-block hidden" id="btn-rematch">Rematch</button>
+                <button class="btn btn-secondary btn-block" id="btn-back-to-menu">Back to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offline Mode: Setup -->
+    <div id="offline-setup" class="screen">
+        <div class="container">
+            <button class="btn-back" id="back-from-offline">← Back</button>
+            <h2>Pass the Phone Mode</h2>
+            <p class="info-text">Play offline by passing the phone around!</p>
+            
+            <div class="form-group">
+                <label>Players</label>
+                <div id="offline-players-list" class="players-list" style="max-height: 200px; overflow-y: auto;"></div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                    <input type="text" id="offline-player-name-input" placeholder="Enter player name" maxlength="20" style="flex: 1;">
+                    <button class="btn btn-secondary" id="btn-add-offline-player" style="width: auto; margin: 0;">Add</button>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">Minimum 3 players required</p>
+            </div>
+            
+            <div class="form-group">
+                <label>Select Categories</label>
+                <div id="offline-category-list" class="category-grid"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="offline-imposter-count">Imposters: <span id="offline-imposter-count-display">1</span></label>
+                <input type="range" id="offline-imposter-count" min="1" max="3" value="1">
+            </div>
+            
+            <button class="btn btn-primary btn-block" id="btn-start-offline">Start Game</button>
+        </div>
+    </div>
+
+    <!-- Offline Mode: Card Reveal -->
+    <div id="offline-card" class="screen">
+        <div class="container">
+            <div class="player-indicator">
+                <span id="offline-player-name">Player 1</span>
+            </div>
+            
+            <div class="card-container">
+                <div class="card" id="offline-card-element">
+                    <div class="card-reveal-overlay" id="offline-card-overlay">
+                        <button class="btn btn-primary btn-block" id="btn-reveal-card">Reveal Your Card</button>
+                    </div>
+                    <div class="card-content hidden" id="offline-card-content">
+                        <div class="card-word" id="offline-card-word">Word</div>
+                        <div class="card-instruction">
+                            Tap the card to hide it, then pass the phone.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary btn-block hidden" id="btn-next-player">Next Player →</button>
+            <button class="btn btn-secondary btn-block hidden" id="btn-start-discussion">Start Discussion</button>
+        </div>
+    </div>
+
+    <!-- Offline Mode: Discussion -->
+    <div id="offline-discussion" class="screen">
+        <div class="container">
+            <h2>Discussion Time</h2>
+            <p class="info-text">Discuss and find the imposter!</p>
+            
+            <div class="timer-large" id="offline-timer">5:00</div>
+            
+            <button class="btn btn-primary btn-block" id="btn-start-voting-offline">Start Voting</button>
+        </div>
+    </div>
+
+    <!-- Offline Mode: Voting -->
+    <div id="offline-voting" class="screen">
+        <div class="container">
+            <h2>Vote for the Imposter</h2>
+            
+            <div class="voting-list" id="offline-voting-list"></div>
+            
+            <button class="btn btn-secondary" id="btn-skip-vote-offline">Skip Vote</button>
+        </div>
+    </div>
+
+    <!-- Offline Mode: Results -->
+    <div id="offline-results" class="screen">
+        <div class="container">
+            <h2>Game Results</h2>
+            
+            <div class="winner-banner" id="offline-winner-banner">
+                <h3 id="offline-winner-text">Crewmates Win!</h3>
+            </div>
+            
+            <div class="results-content">
+                <div class="all-cards">
+                    <h4>All Players</h4>
+                    <div id="offline-all-cards-list"></div>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary btn-block" id="btn-play-again-offline">Play Again</button>
+            <button class="btn btn-secondary btn-block" id="btn-back-to-menu-offline">Back to Menu</button>
+        </div>
+    </div>
+
+    <!-- Error/Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
