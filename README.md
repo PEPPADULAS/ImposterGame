@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🎭 Imposter Game
 
 A social deduction game where players try to find the imposter among them! Play online with friends or offline by passing the phone around.
@@ -79,3 +80,7 @@ The game includes 32 categories with thousands of words:
 
 MIT
 
+=======
+# ImposterGame
+Nothing but a idiotic impostergame
+>>>>>>> ecb6714c13d178601612b6ed99a969f6169ac489
